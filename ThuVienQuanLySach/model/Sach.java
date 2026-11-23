@@ -4,7 +4,6 @@ import java.time.Year;
 import java.util.Scanner;
 
 public class Sach {
-    // Yêu cầu 1 (Tuần 8): Tất cả thuộc tính khai báo private
     private String maSach;
     private String tieuDe;
     private String tacGia;
@@ -13,100 +12,98 @@ public class Sach {
     private int soLuong;
     private int loaiSach;
 
+    // Thuộc tính bổ sung cho Tuần 9
+    private String ngayNhap;
+    private String nhaXuatBan;
+
     public Sach() {}
 
-    // Yêu cầu 4 (Tuần 8): Constructor có tham số đầy đủ để khởi tạo đối tượng Sach
+    // Constructor Tuần 7 & 8
     public Sach(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong) {
         this.maSach = maSach;
         this.tieuDe = tieuDe;
         this.tacGia = tacGia;
-        setNamXuatBan(namXuatBan); // Gọi setter để tận dụng kiểm tra hợp lệ
-        setSoLuong(soLuong);       // Gọi setter để tận dụng kiểm tra hợp lệ
-    }
-
-    public Sach(String maSach, String tieuDe, String tacGia, int namXuatBan, double donGia, int soLuong, int loaiSach) {
-        this.maSach = maSach;
-        this.tieuDe = tieuDe;
-        this.tacGia = tacGia;
         setNamXuatBan(namXuatBan);
-        this.donGia = donGia;
         setSoLuong(soLuong);
-        this.loaiSach = loaiSach;
     }
 
-    // Yêu cầu 2 & 3 (Tuần 8): Đầy đủ Public Getters và Setters có kiểm tra ràng buộc
-    public String getMaSach() {
-        return maSach;
-    }
-
-    public void setMaSach(String maSach) {
+    // Constructor dùng cho lớp con kế thừa ở Tuần 9
+    public Sach(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan) {
         this.maSach = maSach;
+        this.ngayNhap = ngayNhap;
+        setDonGia(donGia);
+        setSoLuong(soLuong);
+        this.nhaXuatBan = nhaXuatBan;
     }
 
-    public String getTieuDe() {
-        return tieuDe;
-    }
+    // --- Getters & Setters ---
+    public String getMaSach() { return maSach; }
+    public void setMaSach(String maSach) { this.maSach = maSach; }
 
-    public void setTieuDe(String tieuDe) {
-        this.tieuDe = tieuDe;
-    }
+    public String getTieuDe() { return tieuDe; }
+    public void setTieuDe(String tieuDe) { this.tieuDe = tieuDe; }
 
-    public String getTacGia() {
-        return tacGia;
-    }
+    public String getTacGia() { return tacGia; }
+    public void setTacGia(String tacGia) { this.tacGia = tacGia; }
 
-    public void setTacGia(String tacGia) {
-        this.tacGia = tacGia;
-    }
-
-    public int getNamXuatBan() {
-        return namXuatBan;
-    }
-
-    // Yêu cầu 3 (Tuần 8): Kiểm tra năm xuất bản hợp lệ
+    public int getNamXuatBan() { return namXuatBan; }
     public void setNamXuatBan(int namXuatBan) {
         int currentYear = Year.now().getValue();
         if (namXuatBan > 0 && namXuatBan <= currentYear) {
             this.namXuatBan = namXuatBan;
         } else {
-            System.out.println("Canh bao: Nam xuat ban khong hop le (phai > 0 va <= " + currentYear + "). Mac dinh gan = " + currentYear);
             this.namXuatBan = currentYear;
         }
     }
 
-    public int getSoLuong() {
-        return soLuong;
-    }
-
-    // Yêu cầu 3 (Tuần 8): Kiểm tra số lượng không âm
-    public void setSoLuong(int soLuong) {
-        if (soLuong >= 0) {
-            this.soLuong = soLuong;
-        } else {
-            System.out.println("Canh bao: So luong khong duoc am! Mac dinh gan = 0");
-            this.soLuong = 0;
-        }
-    }
-
-    public double getDonGia() {
-        return donGia;
-    }
-
+    public double getDonGia() { return donGia; }
     public void setDonGia(double donGia) {
-        if (donGia > 0) {
+        if (donGia >= 0) {
             this.donGia = donGia;
         }
     }
 
-    public int getLoaiSach() {
-        return loaiSach;
+    public int getSoLuong() { return soLuong; }
+    public void setSoLuong(int soLuong) {
+        if (soLuong >= 0) {
+            this.soLuong = soLuong;
+        } else {
+            this.soLuong = 0;
+        }
     }
 
-    public void setLoaiSach(int loaiSach) {
-        this.loaiSach = loaiSach;
+    public int getLoaiSach() { return loaiSach; }
+    public void setLoaiSach(int loaiSach) { this.loaiSach = loaiSach; }
+
+    public String getNgayNhap() { return ngayNhap; }
+    public void setNgayNhap(String ngayNhap) { this.ngayNhap = ngayNhap; }
+
+    public String getNhaXuatBan() { return nhaXuatBan; }
+    public void setNhaXuatBan(String nhaXuatBan) { this.nhaXuatBan = nhaXuatBan; }
+
+    // --- Phương thức nhập/xuất cơ bản cho Tuần 9 (các lớp con sẽ kế thừa) ---
+    public void nhapThongTinKeThua(Scanner sc) {
+        System.out.print("Nhap ma sach: ");
+        setMaSach(sc.nextLine());
+        System.out.print("Nhap ngay nhap (dd/mm/yyyy): ");
+        setNgayNhap(sc.nextLine());
+        System.out.print("Nhap don gia: ");
+        setDonGia(Double.parseDouble(sc.nextLine()));
+        System.out.print("Nhap so luong: ");
+        setSoLuong(Integer.parseInt(sc.nextLine()));
+        System.out.print("Nhap nha xuat ban: ");
+        setNhaXuatBan(sc.nextLine());
     }
 
-    // --- Các phương thức nhập / hiển thị ---
+    public void hienThiThongTinKeThua() {
+        System.out.print("Ma sach: " + maSach
+                + " | Ngay nhap: " + ngayNhap
+                + " | Don gia: " + String.format("%,.0f", donGia)
+                + " | So luong: " + soLuong
+                + " | NXB: " + nhaXuatBan);
+    }
+
+    // --- Các phương thức từ Tuần 3 -> 8 (giữ nguyên để tương thích) ---
     public void nhapThongTin(Scanner sc) {
         System.out.print("Nhap ma sach: ");
         setMaSach(sc.nextLine());
@@ -156,7 +153,6 @@ public class Sach {
         }
     }
 
-    // --- Các phương thức tính toán Tuần 3 & 4 ---
     public double tinhThanhTien() {
         return this.donGia * this.soLuong;
     }
