@@ -3,12 +3,31 @@ import java.util.Scanner;
 import model.Sach;
 
 public class MainTuan5_6 {
+    private static Sach taoSachCoBan() {
+        return new Sach() {
+            @Override
+            public double tinhThanhTien() {
+                return getDonGia() * getSoLuong();
+            }
+        };
+    }
+
+    private static int timViTriTheoMa(ArrayList<Sach> ds, String maCanTim) {
+        String maChuanHoa = maCanTim.trim();
+        for (int i = 0; i < ds.size(); i++) {
+            Sach s = ds.get(i);
+            if (s != null && s.getMaSach() != null && s.getMaSach().trim().equalsIgnoreCase(maChuanHoa)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     public static void main(String[] args) {
         try (Scanner sc = new Scanner(System.in)) {
             int luaChonChinh;
 
             Sach[] danhSachTuan5 = null;
-            int nTuan5;
             ArrayList<Sach> dsArrayListTuan6 = new ArrayList<>();
 
             do {
@@ -17,8 +36,7 @@ public class MainTuan5_6 {
                 System.out.println("2. Chay chuong trinh TUAN 6 (ArrayList dong voi 8 chuc nang)");
                 System.out.println("0. Thoat chuong trinh");
                 System.out.println("=============================================================");
-                System.out.print("Vui long chon phan tuan thuc hanh muon chay (0-2): ");
-                luaChonChinh = Integer.parseInt(sc.nextLine());
+                luaChonChinh = Sach.nhapSoNguyen(sc, "Vui long chon phan tuan thuc hanh muon chay (0-2): ");
 
                 switch (luaChonChinh) {
                     case 1 -> {
@@ -30,53 +48,60 @@ public class MainTuan5_6 {
                             System.out.println("3. Tinh tong so luong va tong gia tri sach");
                             System.out.println("4. Tim sach theo ma");
                             System.out.println("0. Quay lai menu chinh");
-                            System.out.print("Chon chuc nang Tuan 5 (0-4): ");
-                            luaChonTuan5 = Integer.parseInt(sc.nextLine());
+                            luaChonTuan5 = Sach.nhapSoNguyen(sc, "Chon chuc nang Tuan 5 (0-4): ");
 
                             switch (luaChonTuan5) {
                                 case 1 -> {
-                                    System.out.print("Nhap so luong sach n: ");
-                                    nTuan5 = Integer.parseInt(sc.nextLine());
-                                    danhSachTuan5 = new Sach[nTuan5];
-                                    for (int i = 0; i < nTuan5; i++) {
-                                        System.out.println("Nhap sach thu " + (i + 1) + ":");
-                                        danhSachTuan5[i] = new Sach();
-                                        danhSachTuan5[i].nhapThongTin(sc);
+                                    int nTuan5 = Sach.nhapSoNguyen(sc, "Nhap so luong sach n: ");
+                                    if (nTuan5 <= 0) {
+                                        System.out.println("So luong sach phai lon hon 0!");
+                                    } else {
+                                        danhSachTuan5 = new Sach[nTuan5];
+                                        for (int i = 0; i < nTuan5; i++) {
+                                            System.out.println("Nhap sach thu " + (i + 1) + ":");
+                                            danhSachTuan5[i] = taoSachCoBan();
+                                            danhSachTuan5[i].nhapThongTin(sc);
+                                        }
+                                        System.out.println("=> Da nhap xong mang " + nTuan5 + " cuon sach!");
                                     }
-                                    System.out.println("=> Da nhap xong mang " + nTuan5 + " cuon sach!");
                                 }
                                 case 2 -> {
-                                    if (danhSachTuan5 == null) {
+                                    if (danhSachTuan5 == null || danhSachTuan5.length == 0) {
                                         System.out.println("Chua co du lieu mang sach!");
                                     } else {
                                         for (Sach s : danhSachTuan5) {
-                                            s.hienThiThongTin();
+                                            if (s != null) {
+                                                s.hienThiThongTin();
+                                            }
                                         }
                                     }
                                 }
                                 case 3 -> {
-                                    if (danhSachTuan5 == null) {
+                                    if (danhSachTuan5 == null || danhSachTuan5.length == 0) {
                                         System.out.println("Chua co du lieu!");
                                     } else {
                                         int tongSL = 0;
                                         double tongGT = 0;
                                         for (Sach s : danhSachTuan5) {
-                                            tongSL += s.getSoLuong();
-                                            tongGT += s.tinhTongTienNhap();
+                                            if (s != null) {
+                                                tongSL += s.getSoLuong();
+                                                tongGT += s.tinhTongTienNhap();
+                                            }
                                         }
                                         System.out.println("Tong so luong: " + tongSL);
                                         System.out.printf("Tong gia tri: %,.2f VND\n", tongGT);
                                     }
                                 }
                                 case 4 -> {
-                                    if (danhSachTuan5 == null) {
+                                    if (danhSachTuan5 == null || danhSachTuan5.length == 0) {
                                         System.out.println("Chua co du lieu!");
                                     } else {
                                         System.out.print("Nhap ma sach can tim: ");
-                                        String ma = sc.nextLine();
+                                        String ma = sc.nextLine().trim();
                                         boolean found = false;
                                         for (Sach s : danhSachTuan5) {
-                                            if (s.getMaSach().equalsIgnoreCase(ma)) {
+                                            if (s != null && s.getMaSach() != null
+                                                    && s.getMaSach().trim().equalsIgnoreCase(ma)) {
                                                 s.hienThiThongTin();
                                                 found = true;
                                                 break;
@@ -103,12 +128,11 @@ public class MainTuan5_6 {
                             System.out.println("6. Tinh tong so luong");
                             System.out.println("7. Tinh tong gia tri");
                             System.out.println("8. Quay lai menu chinh");
-                            System.out.print("Chon chuc nang Tuan 6 (1-8): ");
-                            luaChonTuan6 = Integer.parseInt(sc.nextLine());
+                            luaChonTuan6 = Sach.nhapSoNguyen(sc, "Chon chuc nang Tuan 6 (1-8): ");
 
                             switch (luaChonTuan6) {
                                 case 1 -> {
-                                    Sach sMoi = new Sach();
+                                    Sach sMoi = taoSachCoBan();
                                     sMoi.nhapThongTin(sc);
                                     dsArrayListTuan6.add(sMoi);
                                     System.out.println("=> Da them vao ArrayList thanh cong!");
@@ -126,46 +150,37 @@ public class MainTuan5_6 {
                                 case 3 -> {
                                     System.out.print("Nhap ma sach can tim: ");
                                     String maTim = sc.nextLine();
-                                    boolean hasFound = false;
-                                    for (Sach s : dsArrayListTuan6) {
-                                        if (s.getMaSach().equalsIgnoreCase(maTim)) {
-                                            s.hienThiThongTin();
-                                            hasFound = true;
-                                            break;
-                                        }
+                                    int idx = timViTriTheoMa(dsArrayListTuan6, maTim);
+                                    if (idx >= 0) {
+                                        dsArrayListTuan6.get(idx).hienThiThongTin();
+                                    } else {
+                                        System.out.println("Khong tim thay!");
                                     }
-                                    if (!hasFound) System.out.println("Khong tim thay!");
                                 }
                                 case 4 -> {
                                     System.out.print("Nhap ma sach can xoa: ");
                                     String maXoa = sc.nextLine();
-                                    boolean hasDeleted = false;
-                                    for (int i = 0; i < dsArrayListTuan6.size(); i++) {
-                                        if (dsArrayListTuan6.get(i).getMaSach().equalsIgnoreCase(maXoa)) {
-                                            dsArrayListTuan6.remove(i);
-                                            System.out.println("=> Da xoa thanh cong!");
-                                            hasDeleted = true;
-                                            break;
-                                        }
+                                    int idx = timViTriTheoMa(dsArrayListTuan6, maXoa);
+                                    if (idx >= 0) {
+                                        dsArrayListTuan6.remove(idx);
+                                        System.out.println("=> Da xoa thanh cong!");
+                                    } else {
+                                        System.out.println("Khong tim thay ma de xoa!");
                                     }
-                                    if (!hasDeleted) System.out.println("Khong tim thay ma de xoa!");
                                 }
                                 case 5 -> {
                                     System.out.print("Nhap ma sach can sua: ");
                                     String maSua = sc.nextLine();
-                                    boolean hasUpdated = false;
-                                    for (int i = 0; i < dsArrayListTuan6.size(); i++) {
-                                        if (dsArrayListTuan6.get(i).getMaSach().equalsIgnoreCase(maSua)) {
-                                            System.out.println("Nhap thong tin moi:");
-                                            Sach sMoiCapNhat = new Sach();
-                                            sMoiCapNhat.nhapThongTin(sc);
-                                            dsArrayListTuan6.set(i, sMoiCapNhat);
-                                            System.out.println("=> Da cap nhat thanh cong!");
-                                            hasUpdated = true;
-                                            break;
-                                        }
+                                    int idx = timViTriTheoMa(dsArrayListTuan6, maSua);
+                                    if (idx >= 0) {
+                                        System.out.println("Nhap thong tin moi:");
+                                        Sach sMoiCapNhat = taoSachCoBan();
+                                        sMoiCapNhat.nhapThongTin(sc);
+                                        dsArrayListTuan6.set(idx, sMoiCapNhat);
+                                        System.out.println("=> Da cap nhat thanh cong!");
+                                    } else {
+                                        System.out.println("Khong tim thay ma de sua!");
                                     }
-                                    if (!hasUpdated) System.out.println("Khong tim thay ma de sua!");
                                 }
                                 case 6 -> {
                                     int tongSL6 = 0;

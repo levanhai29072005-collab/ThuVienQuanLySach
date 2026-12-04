@@ -4,7 +4,12 @@ import model.Sach;
 public class MainTuan3_4 {
     public static void main(String[] args) {
         try (Scanner sc = new Scanner(System.in)) {
-            Sach sach = new Sach();
+            Sach sach = new Sach() {
+                @Override
+                public double tinhThanhTien() {
+                    return getDonGia() * getSoLuong();
+                }
+            };
 
             System.out.println("=== NHAP THONG TIN SACH ===");
             sach.nhapThongTin(sc);

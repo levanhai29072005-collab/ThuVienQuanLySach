@@ -11,7 +11,7 @@ public class SachThamKhao extends Sach {
 
     public SachThamKhao(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan, double thue) {
         super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
-        this.thue = thue;
+        this.thue = thue >= 0 ? thue : 0;
     }
 
     public double getThue() {
@@ -19,14 +19,20 @@ public class SachThamKhao extends Sach {
     }
 
     public void setThue(double thue) {
-        this.thue = thue;
+        if (thue >= 0) {
+            this.thue = thue;
+        }
     }
 
     @Override
     public void nhapThongTinKeThua(Scanner sc) {
         super.nhapThongTinKeThua(sc);
-        System.out.print("Nhap thue: ");
-        this.thue = Double.parseDouble(sc.nextLine());
+        double thueNhap = nhapSoThuc(sc, "Nhap thue: ");
+        while (thueNhap < 0) {
+            System.out.println("Thue khong duoc am! Vui long nhap lai.");
+            thueNhap = nhapSoThuc(sc, "Nhap thue: ");
+        }
+        setThue(thueNhap);
     }
 
     @Override

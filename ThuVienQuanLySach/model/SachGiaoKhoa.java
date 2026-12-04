@@ -26,13 +26,13 @@ public class SachGiaoKhoa extends Sach {
     public void nhapThongTinKeThua(Scanner sc) {
         super.nhapThongTinKeThua(sc);
         System.out.print("Nhap tinh trang (moi / cu): ");
-        this.tinhTrang = sc.nextLine();
+        this.tinhTrang = sc.nextLine().trim();
     }
 
     @Override
     public double tinhThanhTien() {
         double thanhTienGoc = getSoLuong() * getDonGia();
-        if (tinhTrang != null && tinhTrang.equalsIgnoreCase("cu")) {
+        if (tinhTrang != null && tinhTrang.trim().equalsIgnoreCase("cu")) {
             return thanhTienGoc * 0.5;
         }
         return thanhTienGoc; // Mac dinh la sach moi (100%)

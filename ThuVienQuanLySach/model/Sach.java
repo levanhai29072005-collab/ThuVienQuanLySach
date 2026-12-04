@@ -3,7 +3,7 @@ package model;
 import java.time.Year;
 import java.util.Scanner;
 
-public class Sach {
+public abstract class Sach {
     private String maSach;
     private String tieuDe;
     private String tacGia;
@@ -23,17 +23,59 @@ public class Sach {
         this.maSach = maSach;
         this.tieuDe = tieuDe;
         this.tacGia = tacGia;
-        setNamXuatBan(namXuatBan);
-        setSoLuong(soLuong);
+        this.namXuatBan = chuanHoaNamXuatBan(namXuatBan);
+        this.soLuong = chuanHoaSoLuong(soLuong);
     }
 
     // Constructor dùng cho lớp con kế thừa ở Tuần 9
     public Sach(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan) {
         this.maSach = maSach;
         this.ngayNhap = ngayNhap;
-        setDonGia(donGia);
-        setSoLuong(soLuong);
+        this.donGia = donGia >= 0 ? donGia : 0;
+        this.soLuong = chuanHoaSoLuong(soLuong);
         this.nhaXuatBan = nhaXuatBan;
+    }
+
+    private static int chuanHoaNamXuatBan(int namXuatBan) {
+        int currentYear = Year.now().getValue();
+        if (namXuatBan > 0 && namXuatBan <= currentYear) {
+            return namXuatBan;
+        }
+        return currentYear;
+    }
+
+    private static int chuanHoaSoLuong(int soLuong) {
+        return Math.max(0, soLuong);
+    }
+
+    /** Đọc số nguyên từ bàn phím và lặp lại nếu người dùng nhập sai định dạng. */
+    public static int nhapSoNguyen(Scanner sc, String loiNhac) {
+        while (true) {
+            System.out.print(loiNhac);
+            String line = sc.nextLine().trim();
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Gia tri khong hop le! Vui long nhap so nguyen.");
+            }
+        }
+    }
+
+    /** Đọc số thực hữu hạn từ bàn phím và lặp lại nếu nhập sai định dạng. */
+    public static double nhapSoThuc(Scanner sc, String loiNhac) {
+        while (true) {
+            System.out.print(loiNhac);
+            String line = sc.nextLine().trim();
+            try {
+                double val = Double.parseDouble(line);
+                if (Double.isFinite(val)) {
+                    return val;
+                }
+            } catch (NumberFormatException ignored) {
+                // Thông báo lỗi bên dưới và yêu cầu nhập lại
+            }
+            System.out.println("Gia tri khong hop le! Vui long nhap so hop le.");
+        }
     }
 
     // --- Getters & Setters ---
@@ -48,12 +90,7 @@ public class Sach {
 
     public int getNamXuatBan() { return namXuatBan; }
     public void setNamXuatBan(int namXuatBan) {
-        int currentYear = Year.now().getValue();
-        if (namXuatBan > 0 && namXuatBan <= currentYear) {
-            this.namXuatBan = namXuatBan;
-        } else {
-            this.namXuatBan = currentYear;
-        }
+        this.namXuatBan = chuanHoaNamXuatBan(namXuatBan);
     }
 
     public double getDonGia() { return donGia; }
@@ -65,11 +102,7 @@ public class Sach {
 
     public int getSoLuong() { return soLuong; }
     public void setSoLuong(int soLuong) {
-        if (soLuong >= 0) {
-            this.soLuong = soLuong;
-        } else {
-            this.soLuong = 0;
-        }
+        this.soLuong = chuanHoaSoLuong(soLuong);
     }
 
     public int getLoaiSach() { return loaiSach; }
@@ -84,15 +117,13 @@ public class Sach {
     // --- Phương thức nhập/xuất cơ bản cho Tuần 9 (các lớp con sẽ kế thừa) ---
     public void nhapThongTinKeThua(Scanner sc) {
         System.out.print("Nhap ma sach: ");
-        setMaSach(sc.nextLine());
+        setMaSach(sc.nextLine().trim());
         System.out.print("Nhap ngay nhap (dd/mm/yyyy): ");
-        setNgayNhap(sc.nextLine());
-        System.out.print("Nhap don gia: ");
-        setDonGia(Double.parseDouble(sc.nextLine()));
-        System.out.print("Nhap so luong: ");
-        setSoLuong(Integer.parseInt(sc.nextLine()));
+        setNgayNhap(sc.nextLine().trim());
+        setDonGia(nhapSoThuc(sc, "Nhap don gia: "));
+        setSoLuong(nhapSoNguyen(sc, "Nhap so luong: "));
         System.out.print("Nhap nha xuat ban: ");
-        setNhaXuatBan(sc.nextLine());
+        setNhaXuatBan(sc.nextLine().trim());
     }
 
     public void hienThiThongTinKeThua() {
@@ -106,38 +137,32 @@ public class Sach {
     // --- Các phương thức từ Tuần 3 -> 8 (giữ nguyên để tương thích) ---
     public void nhapThongTin(Scanner sc) {
         System.out.print("Nhap ma sach: ");
-        setMaSach(sc.nextLine());
+        setMaSach(sc.nextLine().trim());
         System.out.print("Nhap tieu de (ten sach): ");
-        setTieuDe(sc.nextLine());
+        setTieuDe(sc.nextLine().trim());
         System.out.print("Nhap tac gia: ");
-        setTacGia(sc.nextLine());
-        System.out.print("Nhap nam xuat ban: ");
-        setNamXuatBan(Integer.parseInt(sc.nextLine()));
-        System.out.print("Nhap don gia: ");
-        setDonGia(Double.parseDouble(sc.nextLine()));
-        System.out.print("Nhap so luong: ");
-        setSoLuong(Integer.parseInt(sc.nextLine()));
+        setTacGia(sc.nextLine().trim());
+        setNamXuatBan(nhapSoNguyen(sc, "Nhap nam xuat ban: "));
+        setDonGia(nhapSoThuc(sc, "Nhap don gia: "));
+        setSoLuong(nhapSoNguyen(sc, "Nhap so luong: "));
 
         System.out.println("--- Chon loai sach ---");
         System.out.println("1. Sach giao khoa");
         System.out.println("2. Sach tham khao");
         System.out.println("3. Sach chuyen nganh");
         System.out.println("4. Sach khac");
-        System.out.print("Vui long nhap lua chon (1-4): ");
-        setLoaiSach(Integer.parseInt(sc.nextLine()));
+        setLoaiSach(nhapSoNguyen(sc, "Vui long nhap lua chon (1-4): "));
     }
 
     public void nhapThongTinCoBan(Scanner sc) {
         System.out.print("Nhap ma sach: ");
-        setMaSach(sc.nextLine());
+        setMaSach(sc.nextLine().trim());
         System.out.print("Nhap tieu de sach: ");
-        setTieuDe(sc.nextLine());
+        setTieuDe(sc.nextLine().trim());
         System.out.print("Nhap tac gia: ");
-        setTacGia(sc.nextLine());
-        System.out.print("Nhap nam xuat ban: ");
-        setNamXuatBan(Integer.parseInt(sc.nextLine()));
-        System.out.print("Nhap so luong: ");
-        setSoLuong(Integer.parseInt(sc.nextLine()));
+        setTacGia(sc.nextLine().trim());
+        setNamXuatBan(nhapSoNguyen(sc, "Nhap nam xuat ban: "));
+        setSoLuong(nhapSoNguyen(sc, "Nhap so luong: "));
     }
 
     public void hienThiThongTin() {
@@ -153,9 +178,7 @@ public class Sach {
         }
     }
 
-    public double tinhThanhTien() {
-        return this.donGia * this.soLuong;
-    }
+    public abstract double tinhThanhTien();
 
     public double tinhPhiVanChuyen() {
         return tinhThanhTien() * 0.05;

@@ -20,8 +20,7 @@ public class MainTuan9 {
                 System.out.println("6. Xuat ra cac Sach Giao Khoa cua nha xuat ban X");
                 System.out.println("0. Thoat chuong trinh");
                 System.out.println("===================================================");
-                System.out.print("Nhap lua chon cua ban (0-6): ");
-                luaChon = Integer.parseInt(sc.nextLine());
+                luaChon = Sach.nhapSoNguyen(sc, "Nhap lua chon cua ban (0-6): ");
 
                 switch (luaChon) {
                     case 1 -> {
@@ -80,11 +79,13 @@ public class MainTuan9 {
                     }
                     case 6 -> {
                         System.out.print("\nNhap ten nha xuat ban X can tim: ");
-                        String nxbCanTim = sc.nextLine();
+                        String nxbCanTim = sc.nextLine().trim();
                         boolean timThay = false;
                         System.out.println("--- SACH GIAO KHOA CUA NXB '" + nxbCanTim + "' ---");
                         for (Sach s : danhSachSach) {
-                            if (s instanceof SachGiaoKhoa && s.getNhaXuatBan().equalsIgnoreCase(nxbCanTim)) {
+                            if (s instanceof SachGiaoKhoa
+                                    && s.getNhaXuatBan() != null
+                                    && s.getNhaXuatBan().trim().equalsIgnoreCase(nxbCanTim)) {
                                 s.hienThiThongTinKeThua();
                                 timThay = true;
                             }

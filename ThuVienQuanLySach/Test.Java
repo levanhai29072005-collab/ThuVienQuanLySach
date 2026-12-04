@@ -3,19 +3,37 @@ import java.util.Scanner;
 import model.Sach;
 
 public class Test {
+    private static Sach taoSachCoBan() {
+        return new Sach() {
+            @Override
+            public double tinhThanhTien() {
+                return getDonGia() * getSoLuong();
+            }
+        };
+    }
+
+    private static Sach taoSachCoBan(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong) {
+        return new Sach(maSach, tieuDe, tacGia, namXuatBan, soLuong) {
+            @Override
+            public double tinhThanhTien() {
+                return getDonGia() * getSoLuong();
+            }
+        };
+    }
+
     public static void main(String[] args) {
         try (Scanner sc = new Scanner(System.in)) {
             ArrayList<Sach> danhSachSach = new ArrayList<>();
 
             // 1. Tạo đối tượng bằng Constructor đầy đủ tham số (Yêu cầu 4 - Tuần 8)
             System.out.println("=== 1. KHOI TAO BANG CONSTRUCTOR DAY DU THAM SO ===");
-            Sach s1 = new Sach("S001", "Lap trinh huong doi tuong Java", "Tran Van B", 2025, 20);
+            Sach s1 = taoSachCoBan("S001", "Lap trinh huong doi tuong Java", "Tran Van B", 2025, 20);
             danhSachSach.add(s1);
             s1.hienThiThongTin();
 
             // 2. Kiểm thử tính đóng gói qua Setter có kiểm tra điều kiện (Yêu cầu 2 & 3 - Tuần 8)
             System.out.println("\n=== 2. KIEM THU SETTER VA RANG BUOC DU LIEU ===");
-            Sach s2 = new Sach();
+            Sach s2 = taoSachCoBan();
             s2.setMaSach("S002");
             s2.setTieuDe("Cau truc du lieu va giai thuat");
             s2.setTacGia("Le Thi C");
@@ -31,11 +49,13 @@ public class Test {
             System.out.println("Ten sach (qua Getter): " + s2.getTieuDe() + " | So luong moi: " + s2.getSoLuong());
 
             // 3. Nhập thêm danh sách sách từ bàn phím vào ArrayList
-            System.out.print("\nNhap so luong sach muon them vao danh sach: ");
-            int n = Integer.parseInt(sc.nextLine());
+            int n = Sach.nhapSoNguyen(sc, "\nNhap so luong sach muon them vao danh sach: ");
+            if (n < 0) {
+                System.out.println("So luong khong hop le, bo qua buoc nhap them.");
+            }
             for (int i = 0; i < n; i++) {
                 System.out.println("\nNhap thong tin sach thu " + (i + 1) + ":");
-                Sach sMoi = new Sach();
+                Sach sMoi = taoSachCoBan();
                 sMoi.nhapThongTinCoBan(sc);
                 danhSachSach.add(sMoi);
             }
