@@ -3,7 +3,7 @@ package model;
 import java.time.Year;
 import java.util.Scanner;
 
-public abstract class Sach {
+public abstract class Sach implements IThanhtien {
     private String maSach;
     private String tieuDe;
     private String tacGia;
