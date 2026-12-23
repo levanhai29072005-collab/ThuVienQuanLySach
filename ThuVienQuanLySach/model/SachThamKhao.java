@@ -1,5 +1,6 @@
 package model;
 
+import exception.DuLieuKhongHopLeException;
 import java.util.Scanner;
 
 public class SachThamKhao extends Sach {
@@ -9,30 +10,58 @@ public class SachThamKhao extends Sach {
         super();
     }
 
-    public SachThamKhao(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan, double thue) {
+    public SachThamKhao(
+            String maSach,
+            String ngayNhap,
+            double donGia,
+            int soLuong,
+            String nhaXuatBan,
+            double thue)
+            throws DuLieuKhongHopLeException {
         super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
-        this.thue = thue >= 0 ? thue : 0;
+        this.thue = kiemTraThue(thue);
+    }
+
+    public SachThamKhao(
+            String maSach,
+            String tieuDe,
+            String tacGia,
+            int namXuatBan,
+            String ngayNhap,
+            double donGia,
+            int soLuong,
+            String nhaXuatBan,
+            double thue)
+            throws DuLieuKhongHopLeException {
+        super(maSach, tieuDe, tacGia, namXuatBan, ngayNhap, donGia, soLuong, nhaXuatBan);
+        this.thue = kiemTraThue(thue);
+    }
+
+    public static double kiemTraThue(double thue) throws DuLieuKhongHopLeException {
+        if (!Double.isFinite(thue) || thue < 0) {
+            throw new DuLieuKhongHopLeException("Thue khong duoc am va phai la so hop le!");
+        }
+        return thue;
     }
 
     public double getThue() {
         return thue;
     }
 
-    public void setThue(double thue) {
-        if (thue >= 0) {
-            this.thue = thue;
-        }
+    public void setThue(double thue) throws DuLieuKhongHopLeException {
+        this.thue = kiemTraThue(thue);
+    }
+
+    @Override
+    public void kiemTraDuLieu() throws DuLieuKhongHopLeException {
+        super.kiemTraDuLieu();
+        setThue(this.thue);
     }
 
     @Override
     public void nhapThongTinKeThua(Scanner sc) {
         super.nhapThongTinKeThua(sc);
-        double thueNhap = nhapSoThuc(sc, "Nhap thue: ");
-        while (thueNhap < 0) {
-            System.out.println("Thue khong duoc am! Vui long nhap lai.");
-            thueNhap = nhapSoThuc(sc, "Nhap thue: ");
-        }
-        setThue(thueNhap);
+        nhapDenKhiHopLe(() -> setThue(nhapSoThuc(sc, "Nhap thue (>= 0): ")));
     }
 
     @Override
@@ -41,9 +70,16 @@ public class SachThamKhao extends Sach {
     }
 
     @Override
-    public void hienThiThongTinKeThua() {
-        System.out.print("[Sach Tham Khao] ");
-        super.hienThiThongTinKeThua();
-        System.out.printf(" | Thue: %,.0f | Thanh tien: %,.0f VND\n", thue, tinhThanhTien());
+    public String toFileString() {
+        return "STK|" + toBaseFileFields() + "|" + dinhDangSoFile(thue);
+    }
+
+    @Override
+    public String toString() {
+        return String.format(
+                "[Sach Tham Khao] %s | Thue: %,.0f VND | Thanh tien: %,.0f VND",
+                super.toString(),
+                thue,
+                tinhThanhTien());
     }
 }

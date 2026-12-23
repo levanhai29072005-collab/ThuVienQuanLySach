@@ -17,8 +17,7 @@ public class MainTuan10 {
                 System.out.println("3. Xuat danh sach tat ca sach");
                 System.out.println("4. Tinh tong tien tat ca cac cuon sach trong thu vien");
                 System.out.println("0. Thoat");
-                System.out.print("Chon chuc nang (0-4): ");
-                luaChon = Integer.parseInt(sc.nextLine());
+                luaChon = Sach.nhapSoNguyen(sc, "Chon chuc nang (0-4): ");
 
                 switch (luaChon) {
                     case 1 -> {

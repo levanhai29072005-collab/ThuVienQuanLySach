@@ -1,0 +1,6 @@
+# LOAI|MA_SACH|TIEU_DE|TAC_GIA|NAM_XB|NGAY_NHAP|DON_GIA|SO_LUONG|NXB|THUOC_TINH_RIENG
+SGK|SGK01|Toan Cao Cap|Nguyen Van An|2024|15/10/2026|45000|10|NXB Giao Duc|moi
+SGK|SGK02|Vat Ly Dai Cuong|Tran Thi Binh|2023|16/10/2026|60000|8|NXB Giao Duc|cu
+SGK|SGK03|Tin Hoc Co So|Le Hoang Nam|2025|18/10/2026|55000|12|NXB Dai Hoc Quoc Gia|moi
+STK|STK01|Lap Trinh Huong Doi Tuong Java|Pham Minh Tuan|2025|20/10/2026|120000|5|NXB Khoa Hoc Ky Thuat|15000
+STK|STK02|Cau Truc Du Lieu Va Giai Thuat|Nguyen Thi Lan|2024|22/10/2026|150000|6|NXB Thong Tin Truyen Thong|20000

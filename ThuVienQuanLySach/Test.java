@@ -1,3 +1,4 @@
+import exception.DuLieuKhongHopLeException;
 import java.util.ArrayList;
 import java.util.Scanner;
 import model.Sach;
@@ -12,7 +13,8 @@ public class Test {
         };
     }
 
-    private static Sach taoSachCoBan(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong) {
+    private static Sach taoSachCoBan(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong)
+            throws DuLieuKhongHopLeException {
         return new Sach(maSach, tieuDe, tacGia, namXuatBan, soLuong) {
             @Override
             public double tinhThanhTien() {
@@ -31,14 +33,22 @@ public class Test {
             danhSachSach.add(s1);
             s1.hienThiThongTin();
 
-            // 2. Kiểm thử tính đóng gói qua Setter có kiểm tra điều kiện (Yêu cầu 2 & 3 - Tuần 8)
+            // 2. Kiểm thử tính đóng gói qua Setter có kiểm tra điều kiện & ngoại lệ (Tuần 8 + Cột 3)
             System.out.println("\n=== 2. KIEM THU SETTER VA RANG BUOC DU LIEU ===");
             Sach s2 = taoSachCoBan();
             s2.setMaSach("S002");
             s2.setTieuDe("Cau truc du lieu va giai thuat");
             s2.setTacGia("Le Thi C");
-            s2.setNamXuatBan(2030); // Cố tình nhập sai năm (> năm hiện tại) để test kiểm tra
-            s2.setSoLuong(-5);      // Cố tình nhập số lượng âm để test kiểm tra
+            try {
+                s2.setNamXuatBan(2030); // Cố tình nhập sai năm (> năm hiện tại) để test ngoại lệ
+            } catch (DuLieuKhongHopLeException e) {
+                System.out.println("Da bat ngoai le nam xuat ban: " + e.getMessage());
+            }
+            try {
+                s2.setSoLuong(-5);      // Cố tình nhập số lượng âm để test ngoại lệ
+            } catch (DuLieuKhongHopLeException e) {
+                System.out.println("Da bat ngoai le so luong: " + e.getMessage());
+            }
             danhSachSach.add(s2);
             s2.hienThiThongTin();
 
@@ -64,6 +74,8 @@ public class Test {
             for (Sach s : danhSachSach) {
                 s.hienThiThongTin();
             }
+        } catch (DuLieuKhongHopLeException e) {
+            System.out.println("Loi du lieu sach: " + e.getMessage());
         }
     }
 }

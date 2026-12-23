@@ -1,9 +1,19 @@
 package model;
 
+import exception.DuLieuKhongHopLeException;
+import java.time.LocalDate;
 import java.time.Year;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Locale;
 import java.util.Scanner;
 
-public abstract class Sach implements IThanhtien {
+public abstract class Sach implements ITinhTien {
+    private static final int NAM_XUAT_BAN_TOI_THIEU = 1900;
+    private static final DateTimeFormatter DINH_DANG_NGAY =
+            DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
+
     private String maSach;
     private String tieuDe;
     private String tacGia;
@@ -12,43 +22,108 @@ public abstract class Sach implements IThanhtien {
     private int soLuong;
     private int loaiSach;
 
-    // Thuộc tính bổ sung cho Tuần 9
+    // Thuoc tinh bo sung tu Tuan 9
     private String ngayNhap;
     private String nhaXuatBan;
 
     public Sach() {}
 
-    // Constructor Tuần 7 & 8
-    public Sach(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong) {
-        this.maSach = maSach;
-        this.tieuDe = tieuDe;
-        this.tacGia = tacGia;
-        this.namXuatBan = chuanHoaNamXuatBan(namXuatBan);
-        this.soLuong = chuanHoaSoLuong(soLuong);
+    // Constructor Tuan 7 & 8
+    public Sach(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong)
+            throws DuLieuKhongHopLeException {
+        this.maSach = kiemTraChuoiHopLe(maSach, "Ma sach");
+        this.tieuDe = kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+        this.tacGia = kiemTraChuoiHopLe(tacGia, "Tac gia");
+        this.namXuatBan = kiemTraNamXuatBan(namXuatBan);
+        this.soLuong = kiemTraSoLuong(soLuong);
     }
 
-    // Constructor dùng cho lớp con kế thừa ở Tuần 9
-    public Sach(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan) {
-        this.maSach = maSach;
-        this.ngayNhap = ngayNhap;
-        this.donGia = donGia >= 0 ? donGia : 0;
-        this.soLuong = chuanHoaSoLuong(soLuong);
-        this.nhaXuatBan = nhaXuatBan;
+    // Constructor ke thua cho Tuan 9
+    public Sach(String maSach, String ngayNhap, double donGia, int soLuong, String nhaXuatBan)
+            throws DuLieuKhongHopLeException {
+        this.maSach = kiemTraChuoiHopLe(maSach, "Ma sach");
+        this.ngayNhap = kiemTraNgayNhap(ngayNhap);
+        this.donGia = kiemTraDonGia(donGia);
+        this.soLuong = kiemTraSoLuong(soLuong);
+        this.nhaXuatBan = kiemTraChuoiHopLe(nhaXuatBan, "Nha xuat ban");
+        this.tieuDe = "Chua cap nhat";
+        this.tacGia = "Chua cap nhat";
+        this.namXuatBan = Year.now().getValue();
     }
 
-    private static int chuanHoaNamXuatBan(int namXuatBan) {
-        int currentYear = Year.now().getValue();
-        if (namXuatBan > 0 && namXuatBan <= currentYear) {
-            return namXuatBan;
+    // Constructor day du thuoc tinh cho he thong quan ly thu vien hoan chinh
+    public Sach(
+            String maSach,
+            String tieuDe,
+            String tacGia,
+            int namXuatBan,
+            String ngayNhap,
+            double donGia,
+            int soLuong,
+            String nhaXuatBan)
+            throws DuLieuKhongHopLeException {
+        this.maSach = kiemTraChuoiHopLe(maSach, "Ma sach");
+        this.tieuDe = kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+        this.tacGia = kiemTraChuoiHopLe(tacGia, "Tac gia");
+        this.namXuatBan = kiemTraNamXuatBan(namXuatBan);
+        this.ngayNhap = kiemTraNgayNhap(ngayNhap);
+        this.donGia = kiemTraDonGia(donGia);
+        this.soLuong = kiemTraSoLuong(soLuong);
+        this.nhaXuatBan = kiemTraChuoiHopLe(nhaXuatBan, "Nha xuat ban");
+    }
+
+    // --- Cac phuong thuc kiem tra du lieu & phat sinh ngoai le ---
+    public static String kiemTraChuoiHopLe(String giaTri, String tenTruong)
+            throws DuLieuKhongHopLeException {
+        if (giaTri == null || giaTri.trim().isEmpty()) {
+            throw new DuLieuKhongHopLeException(tenTruong + " khong duoc de trong!");
         }
-        return currentYear;
+        String sach = giaTri.trim();
+        if (sach.contains("|")) {
+            throw new DuLieuKhongHopLeException(tenTruong + " khong duoc chua ky tu '|'!");
+        }
+        return sach;
     }
 
-    private static int chuanHoaSoLuong(int soLuong) {
-        return Math.max(0, soLuong);
+    public static int kiemTraNamXuatBan(int namXuatBan) throws DuLieuKhongHopLeException {
+        int namHienTai = Year.now().getValue();
+        if (namXuatBan < NAM_XUAT_BAN_TOI_THIEU || namXuatBan > namHienTai) {
+            throw new DuLieuKhongHopLeException(
+                    "Nam xuat ban phai nam trong khoang " + NAM_XUAT_BAN_TOI_THIEU + " - " + namHienTai + "!");
+        }
+        return namXuatBan;
     }
 
-    /** Đọc số nguyên từ bàn phím và lặp lại nếu người dùng nhập sai định dạng. */
+    public static int kiemTraSoLuong(int soLuong) throws DuLieuKhongHopLeException {
+        if (soLuong < 0) {
+            throw new DuLieuKhongHopLeException("So luong sach khong duoc am!");
+        }
+        return soLuong;
+    }
+
+    public static double kiemTraDonGia(double donGia) throws DuLieuKhongHopLeException {
+        if (!Double.isFinite(donGia) || donGia <= 0) {
+            throw new DuLieuKhongHopLeException("Don gia phai la so duong lon hon 0!");
+        }
+        return donGia;
+    }
+
+    public static String kiemTraNgayNhap(String ngayNhap) throws DuLieuKhongHopLeException {
+        String sach = kiemTraChuoiHopLe(ngayNhap, "Ngay nhap");
+        try {
+            LocalDate date = LocalDate.parse(sach, DINH_DANG_NGAY);
+            if (date.getYear() < NAM_XUAT_BAN_TOI_THIEU) {
+                throw new DuLieuKhongHopLeException(
+                        "Nam nhap sach khong duoc nho hon " + NAM_XUAT_BAN_TOI_THIEU + "!");
+            }
+            return sach;
+        } catch (DateTimeParseException e) {
+            throw new DuLieuKhongHopLeException("Ngay nhap khong dung dinh dang dd/MM/yyyy (vi du: 15/10/2026)!");
+        }
+    }
+
+    // --- Tien ich nhap lieu an toan tu ban phim ---
+    /** Doc so nguyen tu ban phim va lap lai neu nhap sai dinh dang. */
     public static int nhapSoNguyen(Scanner sc, String loiNhac) {
         while (true) {
             System.out.print(loiNhac);
@@ -61,7 +136,7 @@ public abstract class Sach implements IThanhtien {
         }
     }
 
-    /** Đọc số thực hữu hạn từ bàn phím và lặp lại nếu nhập sai định dạng. */
+    /** Doc so thuc huu han tu ban phim va lap lai neu nhap sai dinh dang. */
     public static double nhapSoThuc(Scanner sc, String loiNhac) {
         while (true) {
             System.out.print(loiNhac);
@@ -72,79 +147,120 @@ public abstract class Sach implements IThanhtien {
                     return val;
                 }
             } catch (NumberFormatException ignored) {
-                // Thông báo lỗi bên dưới và yêu cầu nhập lại
+                // Thong bao loi ben duoi va yeu cau nhap lai
             }
             System.out.println("Gia tri khong hop le! Vui long nhap so hop le.");
         }
     }
 
-    // --- Getters & Setters ---
-    public String getMaSach() { return maSach; }
-    public void setMaSach(String maSach) { this.maSach = maSach; }
-
-    public String getTieuDe() { return tieuDe; }
-    public void setTieuDe(String tieuDe) { this.tieuDe = tieuDe; }
-
-    public String getTacGia() { return tacGia; }
-    public void setTacGia(String tacGia) { this.tacGia = tacGia; }
-
-    public int getNamXuatBan() { return namXuatBan; }
-    public void setNamXuatBan(int namXuatBan) {
-        this.namXuatBan = chuanHoaNamXuatBan(namXuatBan);
+    @FunctionalInterface
+    protected interface GanGiaTriAction {
+        void thucHien() throws DuLieuKhongHopLeException;
     }
 
-    public double getDonGia() { return donGia; }
-    public void setDonGia(double donGia) {
-        if (donGia >= 0) {
-            this.donGia = donGia;
+    /** Lap lai thao tac nhap cho den khi gia tri vuot qua kiem tra hop le. */
+    protected static void nhapDenKhiHopLe(GanGiaTriAction action) {
+        while (true) {
+            try {
+                action.thucHien();
+                return;
+            } catch (DuLieuKhongHopLeException e) {
+                System.out.println("Loi du lieu: " + e.getMessage() + " Vui long nhap lai.");
+            }
         }
     }
 
+    // --- Getters & Setters ---
+    public String getMaSach() { return maSach; }
+    public void setMaSach(String maSach) throws DuLieuKhongHopLeException {
+        this.maSach = kiemTraChuoiHopLe(maSach, "Ma sach");
+    }
+
+    public String getTieuDe() { return tieuDe; }
+    public void setTieuDe(String tieuDe) throws DuLieuKhongHopLeException {
+        this.tieuDe = kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+    }
+
+    public String getTacGia() { return tacGia; }
+    public void setTacGia(String tacGia) throws DuLieuKhongHopLeException {
+        this.tacGia = kiemTraChuoiHopLe(tacGia, "Tac gia");
+    }
+
+    public int getNamXuatBan() { return namXuatBan; }
+    public void setNamXuatBan(int namXuatBan) throws DuLieuKhongHopLeException {
+        this.namXuatBan = kiemTraNamXuatBan(namXuatBan);
+    }
+
+    public double getDonGia() { return donGia; }
+    public void setDonGia(double donGia) throws DuLieuKhongHopLeException {
+        this.donGia = kiemTraDonGia(donGia);
+    }
+
     public int getSoLuong() { return soLuong; }
-    public void setSoLuong(int soLuong) {
-        this.soLuong = chuanHoaSoLuong(soLuong);
+    public void setSoLuong(int soLuong) throws DuLieuKhongHopLeException {
+        this.soLuong = kiemTraSoLuong(soLuong);
     }
 
     public int getLoaiSach() { return loaiSach; }
     public void setLoaiSach(int loaiSach) { this.loaiSach = loaiSach; }
 
     public String getNgayNhap() { return ngayNhap; }
-    public void setNgayNhap(String ngayNhap) { this.ngayNhap = ngayNhap; }
+    public void setNgayNhap(String ngayNhap) throws DuLieuKhongHopLeException {
+        this.ngayNhap = kiemTraNgayNhap(ngayNhap);
+    }
 
     public String getNhaXuatBan() { return nhaXuatBan; }
-    public void setNhaXuatBan(String nhaXuatBan) { this.nhaXuatBan = nhaXuatBan; }
+    public void setNhaXuatBan(String nhaXuatBan) throws DuLieuKhongHopLeException {
+        this.nhaXuatBan = kiemTraChuoiHopLe(nhaXuatBan, "Nha xuat ban");
+    }
 
-    // --- Phương thức nhập/xuất cơ bản cho Tuần 9 (các lớp con sẽ kế thừa) ---
+    /** Kiem tra toan bo du lieu bat buoc cua sach va nem ngoai le neu con thieu/sai. */
+    public void kiemTraDuLieu() throws DuLieuKhongHopLeException {
+        kiemTraChuoiHopLe(maSach, "Ma sach");
+        kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+        kiemTraChuoiHopLe(tacGia, "Tac gia");
+        kiemTraNamXuatBan(namXuatBan);
+        kiemTraNgayNhap(ngayNhap);
+        kiemTraDonGia(donGia);
+        kiemTraSoLuong(soLuong);
+        kiemTraChuoiHopLe(nhaXuatBan, "Nha xuat ban");
+    }
+
+    // --- Phuong thuc nhap/xuat ke thua cho cac lop con ---
     public void nhapThongTinKeThua(Scanner sc) {
-        System.out.print("Nhap ma sach: ");
-        setMaSach(sc.nextLine().trim());
-        System.out.print("Nhap ngay nhap (dd/mm/yyyy): ");
-        setNgayNhap(sc.nextLine().trim());
-        setDonGia(nhapSoThuc(sc, "Nhap don gia: "));
-        setSoLuong(nhapSoNguyen(sc, "Nhap so luong: "));
-        System.out.print("Nhap nha xuat ban: ");
-        setNhaXuatBan(sc.nextLine().trim());
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap ma sach: ");
+            setMaSach(sc.nextLine());
+        });
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap tieu de (ten sach): ");
+            setTieuDe(sc.nextLine());
+        });
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap tac gia: ");
+            setTacGia(sc.nextLine());
+        });
+        nhapDenKhiHopLe(() -> setNamXuatBan(nhapSoNguyen(sc, "Nhap nam xuat ban: ")));
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap ngay nhap (dd/MM/yyyy): ");
+            setNgayNhap(sc.nextLine());
+        });
+        nhapDenKhiHopLe(() -> setDonGia(nhapSoThuc(sc, "Nhap don gia: ")));
+        nhapDenKhiHopLe(() -> setSoLuong(nhapSoNguyen(sc, "Nhap so luong: ")));
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap nha xuat ban: ");
+            setNhaXuatBan(sc.nextLine());
+        });
     }
 
     public void hienThiThongTinKeThua() {
-        System.out.print("Ma sach: " + maSach
-                + " | Ngay nhap: " + ngayNhap
-                + " | Don gia: " + String.format("%,.0f", donGia)
-                + " | So luong: " + soLuong
-                + " | NXB: " + nhaXuatBan);
+        System.out.println(this);
     }
 
-    // --- Các phương thức từ Tuần 3 -> 8 (giữ nguyên để tương thích) ---
+    // --- Cac phuong thuc tu Tuan 3 -> 8 (giu tuong thich) ---
     public void nhapThongTin(Scanner sc) {
-        System.out.print("Nhap ma sach: ");
-        setMaSach(sc.nextLine().trim());
-        System.out.print("Nhap tieu de (ten sach): ");
-        setTieuDe(sc.nextLine().trim());
-        System.out.print("Nhap tac gia: ");
-        setTacGia(sc.nextLine().trim());
-        setNamXuatBan(nhapSoNguyen(sc, "Nhap nam xuat ban: "));
-        setDonGia(nhapSoThuc(sc, "Nhap don gia: "));
-        setSoLuong(nhapSoNguyen(sc, "Nhap so luong: "));
+        nhapThongTinCoBan(sc);
+        nhapDenKhiHopLe(() -> setDonGia(nhapSoThuc(sc, "Nhap don gia: ")));
 
         System.out.println("--- Chon loai sach ---");
         System.out.println("1. Sach giao khoa");
@@ -155,14 +271,20 @@ public abstract class Sach implements IThanhtien {
     }
 
     public void nhapThongTinCoBan(Scanner sc) {
-        System.out.print("Nhap ma sach: ");
-        setMaSach(sc.nextLine().trim());
-        System.out.print("Nhap tieu de sach: ");
-        setTieuDe(sc.nextLine().trim());
-        System.out.print("Nhap tac gia: ");
-        setTacGia(sc.nextLine().trim());
-        setNamXuatBan(nhapSoNguyen(sc, "Nhap nam xuat ban: "));
-        setSoLuong(nhapSoNguyen(sc, "Nhap so luong: "));
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap ma sach: ");
+            setMaSach(sc.nextLine());
+        });
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap tieu de sach: ");
+            setTieuDe(sc.nextLine());
+        });
+        nhapDenKhiHopLe(() -> {
+            System.out.print("Nhap tac gia: ");
+            setTacGia(sc.nextLine());
+        });
+        nhapDenKhiHopLe(() -> setNamXuatBan(nhapSoNguyen(sc, "Nhap nam xuat ban: ")));
+        nhapDenKhiHopLe(() -> setSoLuong(nhapSoNguyen(sc, "Nhap so luong: ")));
     }
 
     public void hienThiThongTin() {
@@ -178,7 +300,51 @@ public abstract class Sach implements IThanhtien {
         }
     }
 
+    @Override
     public abstract double tinhThanhTien();
+
+    protected static String safeText(String value) {
+        return (value == null || value.isEmpty()) ? "Chua cap nhat" : value;
+    }
+
+    protected static String dinhDangSoFile(double value) {
+        if (value == Math.rint(value)) {
+            return String.format(Locale.US, "%.0f", value);
+        }
+        return String.format(Locale.US, "%.2f", value);
+    }
+
+    protected String toBaseFileFields() {
+        return String.join(
+                "|",
+                safeText(maSach),
+                safeText(tieuDe),
+                safeText(tacGia),
+                String.valueOf(namXuatBan),
+                safeText(ngayNhap),
+                dinhDangSoFile(donGia),
+                String.valueOf(soLuong),
+                safeText(nhaXuatBan));
+    }
+
+    /** Chuyen thong tin sach thanh 1 dong chuan de ghi vao SACH.TXT. */
+    public String toFileString() {
+        return "SACH|" + toBaseFileFields() + "|";
+    }
+
+    @Override
+    public String toString() {
+        return String.format(
+                "Ma: %s | Tieu de: %s | Tac gia: %s | Nam XB: %d | Ngay nhap: %s | Don gia: %,.0f VND | So luong: %d | NXB: %s",
+                safeText(maSach),
+                safeText(tieuDe),
+                safeText(tacGia),
+                namXuatBan,
+                safeText(ngayNhap),
+                donGia,
+                soLuong,
+                safeText(nhaXuatBan));
+    }
 
     public double tinhPhiVanChuyen() {
         return tinhThanhTien() * 0.05;
@@ -190,7 +356,10 @@ public abstract class Sach implements IThanhtien {
 
     public boolean kiemTraHopLe() {
         int currentYear = Year.now().getValue();
-        return this.donGia > 0 && this.soLuong >= 0 && this.namXuatBan > 0 && this.namXuatBan <= currentYear;
+        return this.donGia > 0
+                && this.soLuong >= 0
+                && this.namXuatBan >= NAM_XUAT_BAN_TOI_THIEU
+                && this.namXuatBan <= currentYear;
     }
 
     public String phanLoaiGia() {
