@@ -7,6 +7,11 @@ public class Test {
     private static Sach taoSachCoBan() {
         return new Sach() {
             @Override
+            public void nhapThongTin() {
+                nhapThongTin(SHARED_SCANNER);
+            }
+
+            @Override
             public double tinhThanhTien() {
                 return getDonGia() * getSoLuong();
             }
@@ -16,6 +21,11 @@ public class Test {
     private static Sach taoSachCoBan(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong)
             throws DuLieuKhongHopLeException {
         return new Sach(maSach, tieuDe, tacGia, namXuatBan, soLuong) {
+            @Override
+            public void nhapThongTin() {
+                nhapThongTin(SHARED_SCANNER);
+            }
+
             @Override
             public double tinhThanhTien() {
                 return getDonGia() * getSoLuong();

@@ -16,7 +16,7 @@ import model.SachThamKhao;
 public class Main {
     private static Sach nhapSachTheoLoai(Scanner sc, int loaiSach) {
         Sach sach = (loaiSach == 1) ? new SachGiaoKhoa() : new SachThamKhao();
-        sach.nhapThongTinKeThua(sc);
+        sach.nhapThongTin(sc);
         return sach;
     }
 
@@ -116,7 +116,7 @@ public class Main {
         String maXoa = sc.nextLine();
         try {
             Sach daXoa = dsSach.xoaSach(maXoa);
-            System.out.println("=> Da xoa sach: " + daXoa.getMaSach() + " - " + daXoa.getTieuDe());
+            System.out.println("=> Da xoa sach: " + daXoa.getMaSach() + " - " + daXoa.getTenSach());
         } catch (DuLieuKhongHopLeException | KhongTimThaySachException e) {
             System.out.println("Khong the xoa sach: " + e.getMessage());
         }
@@ -125,8 +125,10 @@ public class Main {
     private static void xuLyThongKe(DSSach dsSach) {
         System.out.println("\n--- THONG KE THU VIEN ---");
         System.out.println("Tong so dau sach: " + dsSach.soLuongDauSach()
-                + " (SGK: " + dsSach.demSoDauSachTheoLoai(SachGiaoKhoa.class)
-                + ", STK: " + dsSach.demSoDauSachTheoLoai(SachThamKhao.class) + ")");
+                + " (SGK: " + dsSach.demSoDauSachTheoLoai(SachGiaoKhoa.class) + " dau sach / "
+                + dsSach.tinhTongSoLuongTheoLoai(SachGiaoKhoa.class) + " cuon"
+                + ", STK: " + dsSach.demSoDauSachTheoLoai(SachThamKhao.class) + " dau sach / "
+                + dsSach.tinhTongSoLuongTheoLoai(SachThamKhao.class) + " cuon)");
         System.out.println("Tong so luong ban sao: " + dsSach.tinhTongSoLuongBan());
         System.out.printf("Tong tien Sach Giao Khoa: %,.0f VND\n", dsSach.tinhTongTienSachGiaoKhoa());
         System.out.printf("Tong tien Sach Tham Khao: %,.0f VND\n", dsSach.tinhTongTienSachThamKhao());

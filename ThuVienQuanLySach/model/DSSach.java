@@ -216,6 +216,21 @@ public class DSSach {
         return tong;
     }
 
+    public int tinhTongSoLuongTheoLoai(Class<? extends Sach> loai) {
+        int tong = 0;
+        for (Sach s : danhSach) {
+            if (loai.isInstance(s)) {
+                tong += s.getSoLuong();
+            }
+        }
+        return tong;
+    }
+
+    public ArrayList<Sach> timKiemTheoTenSach(String tuKhoa)
+            throws DuLieuKhongHopLeException, KhongTimThaySachException {
+        return timKiemTheoTieuDe(tuKhoa);
+    }
+
     public double tinhTrungBinhDonGiaSachThamKhao() throws KhongTimThaySachException {
         double tongDonGia = 0;
         int dem = 0;

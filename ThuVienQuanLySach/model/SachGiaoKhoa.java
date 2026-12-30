@@ -24,7 +24,7 @@ public class SachGiaoKhoa extends Sach {
 
     public SachGiaoKhoa(
             String maSach,
-            String tieuDe,
+            String tenSach,
             String tacGia,
             int namXuatBan,
             String ngayNhap,
@@ -33,7 +33,7 @@ public class SachGiaoKhoa extends Sach {
             String nhaXuatBan,
             String tinhTrang)
             throws DuLieuKhongHopLeException {
-        super(maSach, tieuDe, tacGia, namXuatBan, ngayNhap, donGia, soLuong, nhaXuatBan);
+        super(maSach, tenSach, tacGia, namXuatBan, ngayNhap, donGia, soLuong, nhaXuatBan);
         this.tinhTrang = kiemTraTinhTrang(tinhTrang);
     }
 
@@ -61,12 +61,27 @@ public class SachGiaoKhoa extends Sach {
     }
 
     @Override
+    public void nhapThongTin() {
+        nhapThongTin(SHARED_SCANNER);
+    }
+
+    @Override
+    public void nhapThongTin(Scanner sc) {
+        nhapThongTinKeThua(sc);
+    }
+
+    @Override
     public void nhapThongTinKeThua(Scanner sc) {
         super.nhapThongTinKeThua(sc);
         nhapDenKhiHopLe(() -> {
             System.out.print("Nhap tinh trang (moi / cu): ");
             setTinhTrang(sc.nextLine());
         });
+    }
+
+    @Override
+    public void hienThiThongTin() {
+        System.out.println(this);
     }
 
     @Override

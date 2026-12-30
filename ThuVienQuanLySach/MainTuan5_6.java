@@ -6,6 +6,11 @@ public class MainTuan5_6 {
     private static Sach taoSachCoBan() {
         return new Sach() {
             @Override
+            public void nhapThongTin() {
+                nhapThongTin(SHARED_SCANNER);
+            }
+
+            @Override
             public double tinhThanhTien() {
                 return getDonGia() * getSoLuong();
             }

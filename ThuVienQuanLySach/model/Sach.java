@@ -9,13 +9,14 @@ import java.time.format.ResolverStyle;
 import java.util.Locale;
 import java.util.Scanner;
 
-public abstract class Sach implements ITinhTien {
+public abstract class Sach implements IThanhtien, ITinhTien {
+    protected static final Scanner SHARED_SCANNER = new Scanner(System.in);
     private static final int NAM_XUAT_BAN_TOI_THIEU = 1900;
     private static final DateTimeFormatter DINH_DANG_NGAY =
             DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
     private String maSach;
-    private String tieuDe;
+    private String tenSach;
     private String tacGia;
     private int namXuatBan;
     private double donGia;
@@ -29,10 +30,10 @@ public abstract class Sach implements ITinhTien {
     public Sach() {}
 
     // Constructor Tuan 7 & 8
-    public Sach(String maSach, String tieuDe, String tacGia, int namXuatBan, int soLuong)
+    public Sach(String maSach, String tenSach, String tacGia, int namXuatBan, int soLuong)
             throws DuLieuKhongHopLeException {
         this.maSach = kiemTraChuoiHopLe(maSach, "Ma sach");
-        this.tieuDe = kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+        this.tenSach = kiemTraChuoiHopLe(tenSach, "Ten sach");
         this.tacGia = kiemTraChuoiHopLe(tacGia, "Tac gia");
         this.namXuatBan = kiemTraNamXuatBan(namXuatBan);
         this.soLuong = kiemTraSoLuong(soLuong);
@@ -46,7 +47,7 @@ public abstract class Sach implements ITinhTien {
         this.donGia = kiemTraDonGia(donGia);
         this.soLuong = kiemTraSoLuong(soLuong);
         this.nhaXuatBan = kiemTraChuoiHopLe(nhaXuatBan, "Nha xuat ban");
-        this.tieuDe = "Chua cap nhat";
+        this.tenSach = "Chua cap nhat";
         this.tacGia = "Chua cap nhat";
         this.namXuatBan = Year.now().getValue();
     }
@@ -54,7 +55,7 @@ public abstract class Sach implements ITinhTien {
     // Constructor day du thuoc tinh cho he thong quan ly thu vien hoan chinh
     public Sach(
             String maSach,
-            String tieuDe,
+            String tenSach,
             String tacGia,
             int namXuatBan,
             String ngayNhap,
@@ -63,7 +64,7 @@ public abstract class Sach implements ITinhTien {
             String nhaXuatBan)
             throws DuLieuKhongHopLeException {
         this.maSach = kiemTraChuoiHopLe(maSach, "Ma sach");
-        this.tieuDe = kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+        this.tenSach = kiemTraChuoiHopLe(tenSach, "Ten sach");
         this.tacGia = kiemTraChuoiHopLe(tacGia, "Tac gia");
         this.namXuatBan = kiemTraNamXuatBan(namXuatBan);
         this.ngayNhap = kiemTraNgayNhap(ngayNhap);
@@ -176,9 +177,14 @@ public abstract class Sach implements ITinhTien {
         this.maSach = kiemTraChuoiHopLe(maSach, "Ma sach");
     }
 
-    public String getTieuDe() { return tieuDe; }
+    public String getTenSach() { return tenSach; }
+    public void setTenSach(String tenSach) throws DuLieuKhongHopLeException {
+        this.tenSach = kiemTraChuoiHopLe(tenSach, "Ten sach");
+    }
+
+    public String getTieuDe() { return getTenSach(); }
     public void setTieuDe(String tieuDe) throws DuLieuKhongHopLeException {
-        this.tieuDe = kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+        setTenSach(tieuDe);
     }
 
     public String getTacGia() { return tacGia; }
@@ -217,7 +223,7 @@ public abstract class Sach implements ITinhTien {
     /** Kiem tra toan bo du lieu bat buoc cua sach va nem ngoai le neu con thieu/sai. */
     public void kiemTraDuLieu() throws DuLieuKhongHopLeException {
         kiemTraChuoiHopLe(maSach, "Ma sach");
-        kiemTraChuoiHopLe(tieuDe, "Tieu de sach");
+        kiemTraChuoiHopLe(tenSach, "Ten sach");
         kiemTraChuoiHopLe(tacGia, "Tac gia");
         kiemTraNamXuatBan(namXuatBan);
         kiemTraNgayNhap(ngayNhap);
@@ -226,15 +232,17 @@ public abstract class Sach implements ITinhTien {
         kiemTraChuoiHopLe(nhaXuatBan, "Nha xuat ban");
     }
 
-    // --- Phuong thuc nhap/xuat ke thua cho cac lop con ---
+    // --- Phuong thuc truu tuong & nhap/xuat ke thua cho cac lop con ---
+    public abstract void nhapThongTin();
+
     public void nhapThongTinKeThua(Scanner sc) {
         nhapDenKhiHopLe(() -> {
             System.out.print("Nhap ma sach: ");
             setMaSach(sc.nextLine());
         });
         nhapDenKhiHopLe(() -> {
-            System.out.print("Nhap tieu de (ten sach): ");
-            setTieuDe(sc.nextLine());
+            System.out.print("Nhap ten sach: ");
+            setTenSach(sc.nextLine());
         });
         nhapDenKhiHopLe(() -> {
             System.out.print("Nhap tac gia: ");
@@ -254,7 +262,7 @@ public abstract class Sach implements ITinhTien {
     }
 
     public void hienThiThongTinKeThua() {
-        System.out.println(this);
+        hienThiThongTin();
     }
 
     // --- Cac phuong thuc tu Tuan 3 -> 8 (giu tuong thich) ---
@@ -276,8 +284,8 @@ public abstract class Sach implements ITinhTien {
             setMaSach(sc.nextLine());
         });
         nhapDenKhiHopLe(() -> {
-            System.out.print("Nhap tieu de sach: ");
-            setTieuDe(sc.nextLine());
+            System.out.print("Nhap ten sach: ");
+            setTenSach(sc.nextLine());
         });
         nhapDenKhiHopLe(() -> {
             System.out.print("Nhap tac gia: ");
@@ -290,13 +298,21 @@ public abstract class Sach implements ITinhTien {
     public void hienThiThongTin() {
         System.out.println("\n----- THONG TIN SACH -----");
         System.out.println("Ma sach: " + getMaSach());
-        System.out.println("Tieu de: " + getTieuDe());
+        System.out.println("Ten sach: " + getTenSach());
         System.out.println("Tac gia: " + getTacGia());
         System.out.println("Nam xuat ban: " + getNamXuatBan());
         System.out.println("So luong: " + getSoLuong());
+        if (ngayNhap != null && !ngayNhap.isEmpty()) {
+            System.out.println("Ngay nhap: " + getNgayNhap());
+        }
+        if (nhaXuatBan != null && !nhaXuatBan.isEmpty()) {
+            System.out.println("Nha xuat ban: " + getNhaXuatBan());
+        }
         if (donGia > 0) {
             System.out.println("Don gia: " + getDonGia());
-            System.out.println("Loai sach: " + layTenLoaiSach());
+            if (loaiSach > 0) {
+                System.out.println("Loai sach: " + layTenLoaiSach());
+            }
         }
     }
 
@@ -318,7 +334,7 @@ public abstract class Sach implements ITinhTien {
         return String.join(
                 "|",
                 safeText(maSach),
-                safeText(tieuDe),
+                safeText(tenSach),
                 safeText(tacGia),
                 String.valueOf(namXuatBan),
                 safeText(ngayNhap),
@@ -335,9 +351,9 @@ public abstract class Sach implements ITinhTien {
     @Override
     public String toString() {
         return String.format(
-                "Ma: %s | Tieu de: %s | Tac gia: %s | Nam XB: %d | Ngay nhap: %s | Don gia: %,.0f VND | So luong: %d | NXB: %s",
+                "Ma: %s | Ten sach: %s | Tac gia: %s | Nam XB: %d | Ngay nhap: %s | Don gia: %,.0f VND | So luong: %d | NXB: %s",
                 safeText(maSach),
-                safeText(tieuDe),
+                safeText(tenSach),
                 safeText(tacGia),
                 namXuatBan,
                 safeText(ngayNhap),

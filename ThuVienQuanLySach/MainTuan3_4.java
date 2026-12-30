@@ -6,6 +6,11 @@ public class MainTuan3_4 {
         try (Scanner sc = new Scanner(System.in)) {
             Sach sach = new Sach() {
                 @Override
+                public void nhapThongTin() {
+                    nhapThongTin(SHARED_SCANNER);
+                }
+
+                @Override
                 public double tinhThanhTien() {
                     return getDonGia() * getSoLuong();
                 }
